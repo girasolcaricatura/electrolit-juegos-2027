@@ -9,6 +9,8 @@ Cuatro juegos de 60 segundos para pantalla vertical u horizontal. HTML, CSS y Ja
 | Fábrica de botellas | Slush Rush | 1 |
 | Carrera Electrolit | Subway Surfers | 3 |
 
+**Versión «Mundo flotante»** (dirección de arte elegida): `flotante/index.html`. Electro Hero y Carrera, en vertical. El arte sale de `flotante/preparar_arte.py`; prueba: `node prueba/jugar_flotante.mjs`.
+
 - **Abrir:** `index.html`, o la carpeta de cada juego.
 - **Controles:** teclas 1, 2, 3 y 4 (verde, amarillo, rojo y morado), o tocar los botones en la pantalla.
 - **Orientación:** automática. Para forzarla: `?o=v` o `?o=h`.

@@ -1,6 +1,7 @@
 @font-face{font-family:Montserrat;font-weight:500;src:url(fuentes/Montserrat-Medium.ttf)}
 @font-face{font-family:Montserrat;font-weight:700;src:url(fuentes/Montserrat-Bold.ttf)}
 @font-face{font-family:Montserrat;font-weight:900;src:url(fuentes/Montserrat-Black.ttf)}
+@font-face{font-family:MontserratCursiva;font-weight:900;src:url(fuentes/Montserrat-BlackItalic.ttf)}
 *{box-sizing:border-box;margin:0;padding:0}
 body.jugando,body.jugando html{overflow:hidden;background:#0a3f8f;position:fixed;inset:0}
 #juego{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;touch-action:none;user-select:none;-webkit-user-select:none}
