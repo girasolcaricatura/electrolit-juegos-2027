@@ -80,7 +80,7 @@
     const w = h * 259 / 449, yt = y + h * TAPA, hc = h * (1 - TAPA), yl = yt + hc * (1 - lim(n, 0, 1));
     const recorte = (im, a, b) => { if (b > a) g.drawImage(im, 0, (a - y) / h * 449, 259, (b - a) / h * 449, x, a, w, b - a); };
     recorte(M.img['vacia_' + s], tapa ? y : yt, yl); recorte(M.img['botella_' + s], yl, y + h);
-    if (n > .01 && n < .995) { const f = CONTORNO[M.lim(Math.round(((yl - y) / h * 449 - 52) / 12), 0, CONTORNO.length - 1)]; g.save(); g.globalAlpha = .95; g.beginPath(); g.ellipse(x + w * (f[0] + f[1]) / 2, yl, w * (f[1] - f[0]) / 2 * .97, h * .009 + 2 + Math.sin(onda * 9) * 1.5, 0, 0, 7); g.fillStyle = '#fff'; g.fill(); g.restore(); }
+    if (n > .01 && n < .995) { const f = CONTORNO[M.lim(Math.round(((yl - y) / h * 449 - 52) / 12), 0, CONTORNO.length - 1)]; g.save(); g.globalAlpha = .95; g.beginPath(); g.ellipse(x + w * (f[0] + f[1]) / 2, yl, w * (f[1] - f[0]) / 2 * .97, h * .009 + 2 + Math.sin(onda * 9) * 1.5, 0, 0, 7); g.fillStyle = '#fff'; g.fill(); g.restore(); g.drawImage(M.img['etiqueta_' + s], x, y, w, h); }
     return yl;
   };
   M.gota = (i, x, yPunta, w, giro = 0) => { // la cabeza de la gota cae en yPunta
@@ -217,7 +217,7 @@
   M.iniciar = async d => {
     def = d; M.cfg = cfg = C.juegos[d.id]; document.title = cfg.nombre + ' · Demo'; record = leer(); puntos = 0; hid = 1; racha = 0; tiempo = C.duracion;
     const n = ['splash', 'logo_limpio', ...SABORES.map(s => 'botella_' + s)].map(k => [k, '../../comun/img/' + k + '.png']);
-    n.push(['marca', '../comun/img/logo.png'], ['fondo', '../comun/img/' + d.fondo], ...[...SABORES.map(s => 'vacia_' + s), ...(d.piezas || [])].map(k => [k, '../comun/img/' + k + '.png']));
+    n.push(['marca', '../comun/img/logo.png'], ['fondo', '../comun/img/' + d.fondo], ...[...SABORES.flatMap(s => ['vacia_' + s, 'etiqueta_' + s]), ...(d.piezas || [])].map(k => [k, '../comun/img/' + k + '.png']));
     await Promise.all([...n.map(([k, r]) => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = () => no(new Error('Falta imagen ' + r)); i.src = r; M.img[k] = i; })), ...[500, 700, 900].map(p => document.fonts.load(`${p} 30px Montserrat`)), document.fonts.load('900 30px MontserratCursiva')]);
     medir(); addEventListener('resize', medir); def.empezar(); pasar('inicio'); requestAnimationFrame(cuadro);
   };

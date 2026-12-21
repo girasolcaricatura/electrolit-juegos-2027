@@ -40,6 +40,8 @@ et = Image.fromarray((blanco * 255).astype('uint8')).filter(ImageFilter.MedianFi
 ImageDraw.floodfill(et, (102, 172 - 120), 128); fuera = et.point(lambda v: 255 if v == 128 else 0); ImageDraw.floodfill(fuera, (0, 0), 77)  # lo que no toca el exterior es etiqueta (letras incluidas)
 et = fuera.point(lambda v: 0 if v == 77 else 255).filter(ImageFilter.MedianFilter(5)).crop((1, 1, 260, 251)); mk = Image.new('L', (259, 449), 0); mk.paste(et, (0, 120)); mk.paste(255, (0, 0, 259, 57)); mk = np.array(mk.filter(ImageFilter.GaussianBlur(.7)))[..., None] / 255.
 gris = bot['coco'][..., :3].mean(2, keepdims=True); agua = np.concatenate([gris * .55 + np.array([92, 112, 126.]), bot['coco'][..., 3:] * .62], 2)
+for q in SAB:  # etiqueta sola: va encima de la línea del líquido para no tapar el logo
+    e = bot[q].copy(); e[..., 3] *= mk[..., 0]; e[:100, :, 3] = 0; Image.fromarray(e.clip(0, 255).astype('uint8')).save(f'{O}/etiqueta_{q}.png', optimize=True)
 for q in SAB: Image.fromarray((bot[q] * mk + agua * (1 - mk)).clip(0, 255).astype('uint8')).save(f'{O}/vacia_{q}.png', optimize=True)
 
 # fondo de Electro Hero: las cascadas se abren un poco para caer justo al centro de cada alberca
