@@ -67,12 +67,16 @@
   const vidrio = M.vidrio = (x, y, w, h, r) => tablero(x, y, w, h, r);
   const cur = M.cur = (s, x, y, tam, color = '#fff', al = 'center') => { g.font = `900 ${tam}px MontserratCursiva, Montserrat, sans-serif`; g.fillStyle = color; g.textAlign = al; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); };
   const titular = M.titular = (s, x, y, tam) => { g.font = `900 ${tam}px MontserratCursiva, Montserrat, sans-serif`; const w = g.measureText(s).width; if (w > 960) tam *= 960 / w; g.font = `900 ${tam}px MontserratCursiva, Montserrat, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = tam * .24; g.strokeStyle = MARINO; g.strokeText(s, x, y); g.fillStyle = '#fff'; g.fillText(s, x, y); };
-  // gota del diseño: plana, mitad clara y filo blanco
-  M.lagrima = (color, x, y, w, giro = 0) => {
-    const f = () => { g.beginPath(); g.moveTo(0, -w * 1.42); g.bezierCurveTo(w * .1, -w * .85, w * .5, -w * .5, w * .5, -w * .02); g.arc(0, -w * .02, w * .5, 0, Math.PI); g.bezierCurveTo(-w * .5, -w * .5, -w * .1, -w * .85, 0, -w * 1.42); g.closePath(); };
-    g.save(); g.translate(x, y); g.rotate(giro); f(); g.lineJoin = 'round'; g.lineWidth = w * .17; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = color; g.fill(); g.save(); g.clip(); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(-w, -w * 2, w, w * 3); g.restore();
-    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = w * .09; g.lineCap = 'round'; g.beginPath(); g.arc(0, -w * .02, w * .3, Math.PI * .62, Math.PI * .98); g.stroke(); g.restore();
-  };
+  // esfera con su electrolito dentro: plana, filo blanco, mitad en sombra y brillo, como el resto del arte
+  const bolas = [];
+  const pintaBola = i => M.lienzo(260, 260, c => {
+    const e = C.electrolitos[i], r = 112; c.translate(130, 130); c.beginPath(); c.arc(0, 0, r + 14, 0, 7); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = M.COLORES[i]; c.fill(); c.save(); c.clip();
+    c.fillStyle = 'rgba(10,30,90,.2)'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.arc(-24, -28, r + 4, 0, 7, true); c.fill('evenodd'); c.fillStyle = 'rgba(255,255,255,.2)'; c.beginPath(); c.moveTo(-r, -r); c.lineTo(r, -r); c.lineTo(r, -r * .5); c.lineTo(-r, r * .1); c.fill(); c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineCap = 'round'; c.lineWidth = 11; c.beginPath(); c.arc(0, 0, r - 19, Math.PI * 1.08, Math.PI * 1.34); c.stroke(); c.beginPath(); c.arc(0, 0, r - 19, Math.PI * 1.42, Math.PI * 1.43); c.stroke();
+    c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; const t1 = 104, t2 = 50, F = t => `900 ${t}px MontserratCursiva, Montserrat, sans-serif`; c.font = F(t1); const a = c.measureText(e.simbolo).width; c.font = F(t2); const b = c.measureText(e.carga).width, k = Math.min(1, 178 / (a + b)); c.scale(k, k); c.textAlign = 'left';
+    const pon = (s, x, y, t) => { c.font = F(t); c.lineWidth = t * .16; c.strokeStyle = MARINO; c.strokeText(s, x, y); c.fillStyle = '#fff'; c.fillText(s, x, y); }; pon(e.carga, -(a + b) / 2 + a, -10, t2); pon(e.simbolo, -(a + b) / 2 - 4, 42, t1);
+  });
+  M.esfera = (i, x, y, r) => { const d = r * 260 / 112; g.drawImage(bolas[i] || (bolas[i] = pintaBola(i)), x - d / 2, y - d / 2, d, d); };
   M.botella = (s, x, y, h) => g.drawImage(M.img['botella_' + s], x, y, h * 259 / 449, h);
   const CONTORNO = [[0.274, 0.618], [0.29, 0.598], [0.224, 0.668], [0.151, 0.741], [0.139, 0.761], [0.135, 0.761], [0.135, 0.761], [0.151, 0.737], [0.135, 0.749], [0.131, 0.764], [0.131, 0.764], [0.131, 0.764], [0.131, 0.764], [0.131, 0.764], [0.131, 0.764], [0.127, 0.764], [0.127, 0.764], [0.127, 0.764], [0.127, 0.764], [0.127, 0.764], [0.127, 0.768], [0.124, 0.768], [0.127, 0.768], [0.147, 0.749], [0.124, 0.749], [0.124, 0.772], [0.124, 0.772], [0.127, 0.772], [0.131, 0.768], [0.139, 0.761], [0.174, 0.73], [0.174, 0.73], [0.174, 0.73]]; // orilla izquierda y derecha de la botella, cada 12 px
   // botella que se llena: nivel 0 a 1 sobre el cuerpo (sin contar la tapa)
@@ -177,7 +181,7 @@
   /* ---------- pantallas ---------- */
   function pInicio() {
     def.portada(); g.drawImage(M.img.marca, 330, 40, 420, 420 * 273 / 668); titular(cfg.nombre, 540, 330, 104);
-    const k = salir(tEstado * 1.8); g.save(); g.translate(0, (1 - k) * 90); g.globalAlpha = k; tablero(60, 1104, 960, 306, 40); cfg.pasos.forEach((p, i) => { const y = 1168 + i * 90; g.beginPath(); g.arc(130, y, 33, 0, 7); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(130, y, 29, 0, 7); g.fillStyle = M.COLORES[i]; g.fill(); cur(i + 1, 128, y + 13, 36); txt(p, 188, y + 12, 33, 700); }); tarjeta(cfg.mensajes[0], 540, 1522, 960, 40); g.restore();
+    const k = salir(tEstado * 1.8); g.save(); g.translate(0, (1 - k) * 90); g.globalAlpha = k; tablero(60, 1104, 960, 306, 40); (cfg.pasosEsferas || cfg.pasos).forEach((p, i) => { const y = 1168 + i * 90; g.beginPath(); g.arc(130, y, 33, 0, 7); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(130, y, 29, 0, 7); g.fillStyle = M.COLORES[i]; g.fill(); cur(i + 1, 128, y + 13, 36); txt(p, 188, y + 12, 33, 700); }); tarjeta(cfg.mensajes[0], 540, 1522, 960, 40); g.restore();
     franja(true); if (Math.sin(M.t * 5) > -.55) txt(C.textos.empezar, 540, 1862, 32, 700, '#fff', 'center');
   }
   function pFin() {

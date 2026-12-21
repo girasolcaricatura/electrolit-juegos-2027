@@ -1,4 +1,4 @@
-/* Electro Hero: gotas del splash que caen al ritmo. La música la arma el jugador con sus aciertos. */
+/* Electro Hero: esferas con electrolitos que caen al ritmo. La música la arma el jugador con sus aciertos. */
 (function () {
   const M = Motor, g = M.g, VIAJE = 1.9, VENTANA = .17, PERFECTO = .075;
   const ACORDES = [[220, 262, 330, 440], [175, 220, 262, 349], [262, 330, 392, 523], [196, 247, 294, 392]];
@@ -6,7 +6,7 @@
   const J = window.__juego = { get notas() { return notas; }, get s() { return s; } };
   // medidas tomadas del arte: orilla de la cascada (arriba) y centro de cada alberca (abajo)
   const ARRIBA = [521, 642, 760, 881], ABAJO = [481, 632, 775, 932], LABIO = 716, AGUA = 1393, ANCHO = 100;
-  function acomodar() { L = { hit: AGUA, gw: 60, b: { x: 8, y: 576, h: 800 } }; }
+  function acomodar() { L = { hit: AGUA, r: 51, b: { x: 8, y: 576, h: 800 } }; }
   const cx = i => ABAJO[i], enX = (i, y) => ARRIBA[i] + (ABAJO[i] - ARRIBA[i]) * M.lim((y - LABIO) / (1365 - LABIO), 0, 1);
   function empezar() {
     acomodar(); s = -.6; golpe = 60 / M.cfg.bpm; notas = []; nivel = 0; sabor = 0; llenas = 0; aciertos = 0; mejor = 0; brillo = [0, 0, 0, 0]; destello = 0; paso8 = -1;
@@ -45,14 +45,14 @@
   function dibuja() {
     vivo(); cascadas(); const pulso = Math.pow(1 - ((Math.max(0, s) / golpe) % 1), 3);
     for (let i = 0; i < 4; i++) { g.save(); g.translate(cx(i), L.hit); g.scale(1, .37); g.beginPath(); g.arc(0, 0, 58 + pulso * 4 + brillo[i] * 16, 0, 7); g.lineWidth = 7 + brillo[i] * 9; g.strokeStyle = '#fff'; g.stroke(); if (brillo[i] > 0) { g.beginPath(); g.arc(0, 0, 60 + (1 - brillo[i]) * 60, 0, 7); g.lineWidth = 8 * brillo[i]; g.stroke(); } g.restore(); }
-    for (const n of notas) { const d = n.t - s; if (n.v === 1 || d > VIAJE || d < -.32) continue; const y = L.hit - d / VIAJE * (L.hit - LABIO), e = Math.min(1, (VIAJE - d) * 5) * (d < 0 ? 1 + d * 2.6 : 1); g.globalAlpha = n.v < 0 ? .35 : 1; M.lagrima(M.COLORES[n.l], enX(n.l, y), y + 12, L.gw * Math.max(.1, e)); g.globalAlpha = 1; }
+    for (const n of notas) { const d = n.t - s; if (n.v === 1 || d > VIAJE || d < -.32) continue; const y = L.hit - d / VIAJE * (L.hit - LABIO), e = Math.min(1, (VIAJE - d) * 5) * (d < 0 ? 1 + d * 2.6 : 1); g.globalAlpha = n.v < 0 ? .35 : 1; M.esfera(n.l, enX(n.l, y), y, L.r * Math.max(.1, e)); g.globalAlpha = 1; }
     const b = L.b, bw = b.h * 259 / 449, sal = destello > 0 ? Math.sin(destello * Math.PI) * 26 : 0; g.fillStyle = 'rgba(40,96,30,.35)'; g.beginPath(); g.ellipse(b.x + bw * .46, b.y + b.h - 22, bw * .4, 24, 0, 0, 7); g.fill();
     M.botellaNivel(M.SABORES[sabor], b.x, b.y - sal, b.h, nivel, true, M.t); M.tablero(96, 1420, 246, 84, 42); M.cur(Math.round(nivel * 100) + '%', 219, 1482, 54);
   }
   M.iniciar({
-    id: 'hero', fondo: 'fondo_hero.jpg', lados: ['#46a5fa', '#5fb4fb', '#7cc6fc', '#a5dbfd'], titulo: '¡Gran ritmo!', gritoCombo: '¡Combo!', hidratacion: true, sinTexto: true, botones: ['Verde', 'Amarillo', 'Rojo', 'Morado'].map(texto => ({ texto })),
-    instruccion: 'Presiona su color al caer en el agua', acomodar, empezar, paso: pasa, presiona, dibuja, yMensaje: 1548,
+    id: 'hero', fondo: 'fondo_hero.jpg', lados: ['#46a5fa', '#5fb4fb', '#7cc6fc', '#a5dbfd'], titulo: '¡Gran ritmo!', gritoCombo: '¡Combo!', hidratacion: true, botones: CONFIG.electrolitos.map(e => ({ texto: e.nombre })),
+    acomodar, empezar, paso: pasa, presiona, dibuja, yMensaje: 1548,
     marcador: () => [['Puntos', M.miles(M.puntos)], ['Racha', '×' + M.racha], ['Tiempo', M.reloj()]], resumen: () => ['Mejor racha', '×' + mejor], saborFin: () => M.SABORES[sabor],
-    portada: () => { vivo(); cascadas(); [0, 1, 2, 3].forEach(i => { const q = (M.t * .32 + [0, .55, .25, .8][i]) % 1, y = 740 + q * 330; g.globalAlpha = Math.min(1, q * 6, (1 - q) * 6); M.lagrima(M.COLORES[i], enX(i, y), y, 60); g.globalAlpha = 1; }); M.botella('mora-azul', 22, 470 + Math.sin(M.t * 1.4) * 8, 620); }
+    portada: () => { vivo(); cascadas(); [0, 1, 2, 3].forEach(i => { const q = (M.t * .32 + [0, .55, .25, .8][i]) % 1, y = 740 + q * 330; g.globalAlpha = Math.min(1, q * 6, (1 - q) * 6); M.esfera(i, enX(i, y), y, 51); g.globalAlpha = 1; }); M.botella('mora-azul', 22, 470 + Math.sin(M.t * 1.4) * 8, 620); }
   });
 })();
