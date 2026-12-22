@@ -16,6 +16,6 @@ async function una(id, o) {
   await p.evaluate(() => { window.__hasta = null; }); await av(26, false); res.regreso = await p.evaluate(() => Motor.estado);
   res.errores = err; const bien = !err.length && res.combo === 'combo' && res.bot.estado === 'fin' && res.nadie.estado === 'fin' && res.nadie.puntos < res.bot.puntos && res.regreso === 'inicio'; if (!bien) mal++; console.log(bien ? 'BIEN' : 'MAL', JSON.stringify(res)); await c.close();
 }
-const solo = process.argv[3]; const cola = Object.keys(J).filter(k => !solo || k === solo).flatMap(k => [[k, 'v']]);
+const solo = process.argv[3]; const cola = Object.keys(J).filter(k => !solo || k === solo).flatMap(k => [[k, 'v'], [k, 'h']]);
 const t = await Promise.allSettled([0, 1, 2].map(async () => { while (cola.length) { const [k, o] = cola.shift(); try { await una(k, o); } catch (e) { mal++; console.log('MAL', k, o, e.message.slice(0, 400)); } } }));
 await nav.close(); process.exit(mal ? 1 : 0);

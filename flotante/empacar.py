@@ -11,7 +11,7 @@ for carpeta, nombre in [('electro-hero', 'ELECTRO_HERO'), ('carrera-electrolit',
     for f in sorted(os.listdir(os.path.join(D, 'comun', 'img'))):
         if f.startswith('botella_') or f in ('splash.png', 'logo_limpio.png'): arte['../../comun/img/' + f] = uri(os.path.join(D, 'comun', 'img', f))
     for f in sorted(os.listdir(os.path.join(A, 'comun', 'img'))):
-        if f == 'logo.png' or f.startswith(('vacia_', 'etiqueta_')) or f"'{f}'" in juego or f"'{f[:-4]}'" in juego: arte['../comun/img/' + f] = uri(os.path.join(A, 'comun', 'img', f))
+        if f == 'logo.png' or f.startswith('fondo_' + carpeta.split('-')[0].replace('electro', 'hero')) or f.startswith(('vacia_', 'etiqueta_')) or f"'{f}'" in juego or f"'{f[:-4]}'" in juego: arte['../comun/img/' + f] = uri(os.path.join(A, 'comun', 'img', f))
     s = f'<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>{nombre.replace("_", " ").title()}</title><style>{css}</style></head><body class="jugando"><canvas id="juego"></canvas><script>window.__ARTE={json.dumps(arte)}</script>'
     s += ''.join(f'<script>{j}</script>' for j in (lee(D, 'config.js'), motor, juego)) + '</body></html>'
     p = os.path.join(O, f'DEMO_{nombre}.html'); open(p, 'w', encoding='utf8').write(s); print(os.path.basename(p), round(len(s) / 1e6, 1), 'MB')

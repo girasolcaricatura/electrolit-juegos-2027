@@ -38,7 +38,7 @@ window.CONFIG = {
       nombre: 'Electro Hero', premio: 6000, bpm: 116,
       objetivo: 'tapa',  // 'tapa' o 'botella': a dónde llegan las gotas
       pasos: ['Las gotas caen al ritmo de la música', 'Presiona el botón de su color al llegar abajo', 'Cada acierto llena tu botella'],
-      pasosEsferas: ['Los electrolitos caen al ritmo de la música', 'Presiona su color al caer en el agua', 'Cada acierto llena tu botella'],
+      pasosEsferas: ['Los electrolitos caen al ritmo de la música', 'Presiona su color cuando llegue abajo', 'Cada acierto llena tu botella'],
       mensajes: ['Hidratación científica, energía saludable.', 'Mantente activo, mantente hidratado.', 'Recupera la energía que tu cuerpo necesita.']
     },
     lineas: {

@@ -1,4 +1,4 @@
-/* Motor compartido, versión «Mundo flotante»: arte ilustrado, tableros azul marino con filo blanco.
+/* Motor compartido, versión «Laboratorio»: arte ilustrado, tableros azul marino con filo blanco.
    Motor compartido de los demos Electrolit 2027. Sin librerías, funciona sin internet.
    Se encarga de: lienzo vertical/horizontal, botones, sonido, marcador, mensajes y pantallas de inicio y final.
    Cada juego solo define su lógica y su dibujo con Motor.iniciar({...}). */
@@ -129,23 +129,25 @@
   /* ---------- fondo y lienzo ---------- */
   M.lienzo = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); return c; };
   let lados;
-  function medir() { // el diseño es vertical; en pantallas anchas se centra y los lados se llenan con el mismo cielo
-    M.V = true; M.W = 1080; M.H = 1920; const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d);
+  function medir() { // cada juego tiene composición vertical y horizontal: se elige por la forma de la ventana o con ?o=v / ?o=h
+    const o = q.get('o'), v = o ? o === 'v' : innerHeight >= innerWidth, cambio = v !== M.V || !fondo; M.V = v; M.W = v ? 1080 : 1920; M.H = v ? 1920 : 1080;
+    const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d);
     escala = Math.min(cv.width / M.W, cv.height / M.H); ox = (cv.width - M.W * escala) / 2; oy = (cv.height - M.H * escala) / 2;
-    if (!fondo) { fondo = M.img.fondo; lados = M.lienzo(4, 256, c => { const a = c.createLinearGradient(0, 0, 0, 256); def.lados.forEach((q, i) => a.addColorStop(i / (def.lados.length - 1), q)); c.fillStyle = a; c.fillRect(0, 0, 4, 256); }); if (def.acomodar) def.acomodar(); }
+    if (!cambio) return; fondo = M.img[v ? 'fondo_v' : 'fondo_h']; document.body.dataset.o = v ? 'v' : 'h'; M.hud = v ? { x: 384, y: 40, w: 660, hid: 172, extra: 232 } : { x: 330, y: 24, w: 620, hid: 156, extra: 216 };
+    lados = lados || M.lienzo(4, 256, c => { const a = c.createLinearGradient(0, 0, 0, 256); def.lados.forEach((q, i) => a.addColorStop(i / (def.lados.length - 1), q)); c.fillStyle = a; c.fillRect(0, 0, 4, 256); }); if (def.acomodar) def.acomodar();
   }
-  const posBotones = () => { const { V, W } = M; if (def.posBotones) { const p = def.posBotones(V); if (p) return p; } return [0, 1, 2, 3].map(i => V ? 198 + i * 228 : W / 2 + (i - 1.5) * 300); };
-  const botonY = () => 1744, botonR = () => 62;
+  const posBotones = () => [0, 1, 2, 3].map(i => M.V ? 198 + i * 228 : 960 + (i - 1.5) * 236), botonY = () => M.V ? 1744 : 976, botonR = () => M.V ? 62 : 46;
+  // aviso bajo los botones, en las pantallas de inicio y final
+  const pie = s => txt(s, M.W / 2, M.V ? 1862 : 1052, M.V ? 32 : 27, 700, '#fff', 'center');
   function franja(aviso) {
-    const xs = posBotones(), y = botonY(), r = botonR(); tablero(60, 1642, 960, 250, 44, 62); const act = aviso ? [1, 1, 1, 1] : [0, 1, 2, 3].map(i => !!def.botones[i]);
-    xs.forEach((x, i) => { M.boton(i, x, y, r, act[i], M.presionado[i] && act[i]); const b = def.botones[i]; if (!b || aviso) return; if (b.icono) icono(b.icono, x, y, r * 1.35); if (!def.sinTexto) txt(b.texto, x, y + r + 56, 30, 700, '#fff', 'center'); });
-    if (def.instruccion && !aviso) txt(def.instruccion, 540, y + r + 56, 31, 700, '#fff', 'center');
+    const xs = posBotones(), y = botonY(), r = botonR(); M.V ? tablero(60, 1642, 960, 250, 44, 62) : tablero(440, 912, 1040, 158, 36, 44); const act = aviso ? [1, 1, 1, 1] : [0, 1, 2, 3].map(i => !!def.botones[i]);
+    xs.forEach((x, i) => { M.boton(i, x, y, r, act[i], M.presionado[i] && act[i]); const b = def.botones[i]; if (!b || aviso) return; if (b.icono) icono(b.icono, x, y, r * 1.35); if (!def.sinTexto) txt(b.texto, x, M.V ? y + r + 56 : 1054, M.V ? 30 : 26, 700, '#fff', 'center'); });
   }
   function marcador() {
-    g.drawImage(M.img.marca, 26, 24, 330, 330 * 273 / 668); const x = 384, y = 40, w = 660, h = 116; tablero(x, y, w, h, 30, 14);
+    const { x, y, w, hid: by } = M.hud, h = 116, lw = M.V ? 330 : 286; g.drawImage(M.img.marca, M.V ? 26 : 22, 24, lw, lw * 273 / 668); tablero(x, y, w, h, 30, 14);
     def.marcador().forEach(([k, v], i) => { const cx = x + w * [.24, .56, .82][i], a = [220, 130, 150][i]; if (i) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3; g.beginPath(); const lx = x + w * [0, .435, .69][i]; g.moveTo(lx + 9, y + 28); g.lineTo(lx - 9, y + h - 28); g.stroke(); } cur(v, cx, y + 76, 56); rr(cx - a / 2, y + 90, a, 9, 4); g.fillStyle = M.COLORES[i]; g.fill(); });
-    if (def.hidratacion) { const bajo = hid < .3, bx = 384, bw = 660, by = 172, c = bajo ? (Math.sin(M.t * 12) > 0 ? '#ff5a4d' : '#ffb3a8') : '#36b4ff'; tablero(bx, by, bw, 46, 23); const a = 244; txt(bajo ? 'Te falta hidratación' : 'Hidratación', bx + 24, by + 32, bajo ? 21 : 24, 700); rr(bx + a, by + 13, bw - a - 20, 20, 10); g.fillStyle = '#072a66'; g.fill(); rr(bx + a, by + 13, Math.max(20, (bw - a - 20) * hid), 20, 10); g.fillStyle = c; g.fill(); }
-    if (msjFranja > 0 && M.estado === 'juego') { const yy = def.yMensaje || 1548; g.globalAlpha = Math.min(1, msjFranja * 3); tablero(60, yy, 960, 66, 33, 0, '#fff'); g.strokeStyle = MARINO; g.lineWidth = 5; g.stroke(); txt(cfg.mensajes[1], 540, yy + 43, 29, 700, MARINO, 'center'); g.globalAlpha = 1; }
+    if (def.hidratacion) { const bajo = hid < .3, bx = x, bw = w, c = bajo ? (Math.sin(M.t * 12) > 0 ? '#ff5a4d' : '#ffb3a8') : '#36b4ff'; tablero(bx, by, bw, 46, 23); const a = 244; txt(bajo ? 'Te falta hidratación' : 'Hidratación', bx + 24, by + 32, bajo ? 21 : 24, 700); rr(bx + a, by + 13, bw - a - 20, 20, 10); g.fillStyle = '#072a66'; g.fill(); rr(bx + a, by + 13, Math.max(20, (bw - a - 20) * hid), 20, 10); g.fillStyle = c; g.fill(); }
+    if (msjFranja > 0 && M.estado === 'juego') { const yy = M.V ? def.yMensaje || 1548 : 24, xx = M.V ? 60 : 976, ww = M.V ? 960 : 920; g.globalAlpha = Math.min(1, msjFranja * 3); tablero(xx, yy, ww, 66, 33, 0, '#fff'); g.strokeStyle = MARINO; g.lineWidth = 5; g.stroke(); txt(cfg.mensajes[1], xx + ww / 2, yy + 43, 29, 700, MARINO, 'center'); g.globalAlpha = 1; }
   }
 
   /* ---------- partida ---------- */
@@ -179,18 +181,25 @@
   cv.addEventListener('contextmenu', e => e.preventDefault());
 
   /* ---------- pantallas ---------- */
+  const pasos = (x, y, w, alto, tam) => { tablero(x, y, w, alto * 3 + 36, 40); (cfg.pasosEsferas || cfg.pasos).forEach((p, i) => { const yy = y + 18 + alto * (i + .5); g.beginPath(); g.arc(x + 70, yy, 33, 0, 7); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(x + 70, yy, 29, 0, 7); g.fillStyle = M.COLORES[i]; g.fill(); cur(i + 1, x + 68, yy + 13, 36); txt(p, x + 122, yy + 12, tam, 700); }); };
   function pInicio() {
-    def.portada(); g.drawImage(M.img.marca, 330, 40, 420, 420 * 273 / 668); titular(cfg.nombre, 540, 330, 104);
-    const k = salir(tEstado * 1.8); g.save(); g.translate(0, (1 - k) * 90); g.globalAlpha = k; tablero(60, 1104, 960, 306, 40); (cfg.pasosEsferas || cfg.pasos).forEach((p, i) => { const y = 1168 + i * 90; g.beginPath(); g.arc(130, y, 33, 0, 7); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(130, y, 29, 0, 7); g.fillStyle = M.COLORES[i]; g.fill(); cur(i + 1, 128, y + 13, 36); txt(p, 188, y + 12, 33, 700); }); tarjeta(cfg.mensajes[0], 540, 1522, 960, 40); g.restore();
-    franja(true); if (Math.sin(M.t * 5) > -.55) txt(C.textos.empezar, 540, 1862, 32, 700, '#fff', 'center');
+    def.portada(); const k = salir(tEstado * 1.8), parpadea = Math.sin(M.t * 5) > -.55;
+    if (M.V) {
+      g.drawImage(M.img.marca, 330, 40, 420, 420 * 273 / 668); titular(cfg.nombre, 540, 330, 104);
+      g.save(); g.translate(0, (1 - k) * 90); g.globalAlpha = k; pasos(60, 1104, 960, 90, 33); tarjeta(cfg.mensajes[0], 540, 1522, 960, 40); g.restore();
+    } else {
+      g.drawImage(M.img.marca, 260, 30, 380, 380 * 273 / 668); g.save(); g.translate(450, 296); g.scale(.86, .86); titular(cfg.nombre, 0, 0, 100); g.restore();
+      M.botella('mora-azul', 1560, 276 + Math.sin(M.t * 1.4) * 8, 590); g.save(); g.translate((k - 1) * 90, 0); g.globalAlpha = k; pasos(50, 350, 800, 84, 29); tarjeta(cfg.mensajes[0], 450, 756, 800, 32); g.restore();
+    }
+    franja(true); if (parpadea) pie(C.textos.empezar);
   }
   function pFin() {
-    g.fillStyle = 'rgba(214,238,255,.45)'; g.fillRect(0, 0, 1080, 1920);
-    g.drawImage(M.img.marca, 360, 40, 360, 360 * 273 / 668); const k = rebote(tEstado * 2); g.save(); g.translate(540, 320); g.scale(k, k); titular(M.titulo, 0, 0, 96); g.restore();
-    const n = salir(tEstado * 1.2), hb = 600; g.save(); g.translate(540, 690 + Math.sin(M.t * 1.6) * 8); g.scale(.6 + .4 * n, .6 + .4 * n); g.drawImage(M.img.splash, -hb * .72, -hb * .42, hb * 1.44, hb * .48); M.botella(def.saborFin ? def.saborFin() : 'mora-azul', -hb * .27, -hb / 2, hb); g.restore();
-    tablero(60, 1020, 960, 160, 36, 12); [['Puntos', miles(puntos * salir(tEstado * 1.1))], def.resumen(), [nuevoRecord ? '¡Nuevo récord!' : 'Récord de hoy', miles(record)]].forEach(([a, b], i) => { const x = 60 + 960 * (i + .5) / 3; txt(a, x, 1072, 26, 500, '#d5ecff', 'center'); cur(b, x, 1140, 60); });
-    tarjeta(cfg.mensajes[2], 540, 1305, 960, 44, rebote((tEstado - .25) * 2.2)); tablero(150, 1432, 780, 160, 40, 0, gano ? '#7ab929' : MARINO); cur(gano ? C.textos.premio : C.textos.sinPremio, 540, 1504, 48); txt(gano ? C.textos.premioPie : C.textos.sinPremioPie, 540, 1556, 30, 700, '#fff', 'center');
-    franja(true); if (tEstado > 1.2 && Math.sin(M.t * 5) > -.55) txt(C.textos.otra, 540, 1862, 32, 700, '#fff', 'center');
+    const V = M.V, cx = V ? 540 : 1330; g.fillStyle = 'rgba(214,238,255,.5)'; g.fillRect(0, 0, M.W, M.H);
+    g.drawImage(M.img.marca, V ? 360 : 260, V ? 40 : 30, 360, 360 * 273 / 668); const k = rebote(tEstado * 2); g.save(); g.translate(cx, V ? 320 : 160); g.scale(k, k); titular(M.titulo, 0, 0, 96); g.restore();
+    const n = salir(tEstado * 1.2), hb = V ? 600 : 560; g.save(); g.translate(V ? 540 : 425, (V ? 690 : 540) + Math.sin(M.t * 1.6) * 8); g.scale(.6 + .4 * n, .6 + .4 * n); g.drawImage(M.img.splash, -hb * .72, -hb * .42, hb * 1.44, hb * .48); M.botella(def.saborFin ? def.saborFin() : 'mora-azul', -hb * .27, -hb / 2, hb); g.restore();
+    const y = V ? 1020 : 236, x0 = cx - 480; tablero(x0, y, 960, 160, 36, 12); [['Puntos', miles(puntos * salir(tEstado * 1.1))], def.resumen(), [nuevoRecord ? '¡Nuevo récord!' : 'Récord de hoy', miles(record)]].forEach(([a, b], i) => { const x = x0 + 960 * (i + .5) / 3; txt(a, x, y + 52, 26, 500, '#d5ecff', 'center'); cur(b, x, y + 120, 60); });
+    const yp = V ? 1432 : 690; tarjeta(cfg.mensajes[2], cx, V ? 1305 : 542, 960, 44, rebote((tEstado - .25) * 2.2)); tablero(cx - 390, yp, 780, 160, 40, 0, gano ? '#7ab929' : MARINO); cur(gano ? C.textos.premio : C.textos.sinPremio, cx, yp + 72, 48); txt(gano ? C.textos.premioPie : C.textos.sinPremioPie, cx, yp + 124, 30, 700, '#fff', 'center');
+    franja(true); if (tEstado > 1.2 && Math.sin(M.t * 5) > -.55) pie(C.textos.otra);
   }
   function pMenu() {
     const { W, H } = M; g.fillStyle = 'rgba(3,24,66,.82)'; g.fillRect(0, 0, W, H); const x = W / 2 - 400, y = H / 2 - 300; txt('Menú de operador', W / 2, y, 56, 900, '#fff', 'center');
@@ -214,14 +223,14 @@
     else {
       def.dibuja(); marcador(); dibEfectos(); franja();
       if (e === 'cuenta') {  const n = 3 - Math.floor(tEstado / .7), k = rebote((tEstado % .7) * 4); g.save(); g.translate(M.W / 2, M.H * .47); g.scale(k, k); titular(Math.max(1, n), 0, 90, 320); g.restore(); }
-      if (e === 'combo') { g.fillStyle = 'rgba(11,63,148,.38)'; g.fillRect(0, 0, M.W, M.H); const y = 900, k = rebote(tEstado * 5); g.save(); g.translate(M.W / 2, y - 210); g.scale(k, k); titular(def.gritoCombo, 0, 0, 120); g.restore(); tarjeta(cfg.mensajes[1], M.W / 2, y, M.V ? 960 : 1000, 50, k); }
+      if (e === 'combo') { g.fillStyle = 'rgba(11,63,148,.38)'; g.fillRect(0, 0, M.W, M.H); const y = M.V ? 900 : 590, k = rebote(tEstado * 5); g.save(); g.translate(M.W / 2, y - 210); g.scale(k, k); titular(def.gritoCombo, 0, 0, 120); g.restore(); tarjeta(cfg.mensajes[1], M.W / 2, y, M.V ? 960 : 1000, 50, k); }
     }
     if (e === 'menu') pMenu(); g.restore();
   }
   M.iniciar = async d => {
     def = d; M.cfg = cfg = C.juegos[d.id]; document.title = cfg.nombre + ' · Demo'; record = leer(); puntos = 0; hid = 1; racha = 0; tiempo = C.duracion;
     const n = ['splash', 'logo_limpio', ...SABORES.map(s => 'botella_' + s)].map(k => [k, '../../comun/img/' + k + '.png']);
-    n.push(['marca', '../comun/img/logo.png'], ['fondo', '../comun/img/' + d.fondo], ...[...SABORES.flatMap(s => ['vacia_' + s, 'etiqueta_' + s]), ...(d.piezas || [])].map(k => [k, '../comun/img/' + k + '.png']));
+    n.push(['marca', '../comun/img/logo.png'], ['fondo_v', '../comun/img/' + d.fondo + '_v.jpg'], ['fondo_h', '../comun/img/' + d.fondo + '_h.jpg'], ...[...SABORES.flatMap(s => ['vacia_' + s, 'etiqueta_' + s]), ...(d.piezas || [])].map(k => [k, '../comun/img/' + k + '.png']));
     await Promise.all([...n.map(([k, r]) => new Promise((ok, no) => { const i = new Image(); i.onload = ok; i.onerror = () => no(new Error('Falta imagen ' + r)); i.src = r; M.img[k] = i; })), ...[500, 700, 900].map(p => document.fonts.load(`${p} 30px Montserrat`)), document.fonts.load('900 30px MontserratCursiva')]);
     medir(); addEventListener('resize', medir); def.empezar(); pasar('inicio'); requestAnimationFrame(cuadro);
   };
